@@ -9,8 +9,8 @@ export type Item = {
     name: string;
     expirationDate?: Date;
     quantity: number;
-    unit: typeof UNITS;
-    category?: typeof CATEGORIES | undefined;
+    unit: (typeof UNITS)[number];
+    category?: (typeof CATEGORIES)[number] | undefined;
     owners: string[];
 
     freezerCode: string;

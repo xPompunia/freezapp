@@ -1,5 +1,5 @@
 import { useMembers } from "@/context/MembersContext";
-import type { ProductInfo } from "../layout/ItemsList.acions";
+import type { ProductInfo } from "../layout/ItemsList.actions";
 import styles from "./Item.module.css";
 
 type Props = {

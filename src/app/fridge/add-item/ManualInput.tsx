@@ -5,10 +5,8 @@ import { Suspense, useEffect } from "react";
 import QuantitySelector from "@/components/ui/QuantitySelector";
 import { useFridges } from "@/context/FridgesContext";
 import { useMembers } from "@/context/MembersContext";
-import { UNITS } from "@/db/schema";
+import { CATEGORIES, UNITS } from "@/db/schema";
 import styles from "./add-item.module.css";
-
-const CATEGORIES = ["Dairy", "Vegetables", "Meat", "Fruits", "Beverages"];
 
 function yesterdayDate(): string {
     const today = new Date();
@@ -23,10 +21,18 @@ function isFormValid(
     quantity: number | undefined | null,
     owners: string[]
 ) {
-    return productName.trim() !== "" && expirationDate !== "" && unit !== "" && quantity && quantity > 0 && owners.length > 0;
+    return productName.trim() !== "" && expirationDate !== "" && unit !== "" && quantity != null && quantity > 0 && owners.length > 0;
 }
 
-function AddItem({ handleAddItem, canBeAdded, buttonMsg }) {
+function AddItem({
+    handleAddItem,
+    canBeAdded,
+    buttonMsg,
+}: {
+    handleAddItem: (fridgeID: string) => void;
+    canBeAdded: boolean;
+    buttonMsg: string;
+}) {
     const searchParams = useSearchParams();
     const fridgeID = searchParams.get("fridge") as string;
     if (!fridgeID) return;
@@ -43,7 +49,15 @@ function AddItem({ handleAddItem, canBeAdded, buttonMsg }) {
     );
 }
 
-function UserNickname({ fridges, toggleOwner, user }) {
+function UserNickname({
+    fridges,
+    toggleOwner,
+    user,
+}: {
+    fridges: ReturnType<typeof useFridges>["fridges"];
+    toggleOwner: (id: string, forceValue?: boolean) => void;
+    user: ReturnType<typeof useMembers>["members"][number];
+}) {
     const searchParams = useSearchParams();
     const fridgeID = searchParams.get("fridge") as string;
     const currentUser = fridges[fridgeID]?.your_member_id;
@@ -61,8 +75,22 @@ function UserNickname({ fridges, toggleOwner, user }) {
 }
 
 type Props = {
+    productName: string;
+    setProductName: (v: string) => void;
+    expirationDate: string;
+    setExpirationDate: (v: string) => void;
+    category: (typeof CATEGORIES)[number] | "";
+    setCategory: (v: (typeof CATEGORIES)[number] | "") => void;
     quantity: number | undefined;
     setQuantity: (v: number | undefined) => void;
+    unit: (typeof UNITS)[number];
+    setUnit: (v: (typeof UNITS)[number]) => void;
+    selectAll: () => void;
+    deselectAll: () => void;
+    toggleOwner: (id: string, forceValue?: boolean) => void;
+    selectedOwners: string[];
+    handleAddItem: (fridgeID: string) => void;
+    buttonMsg?: string;
 };
 
 export default function ManualInputElement({
@@ -132,12 +160,12 @@ export default function ManualInputElement({
                             className="input-field"
                             style={{ appearance: "none" }}
                             value={category}
-                            onChange={(e) => setCategory(e.target.value)}
+                            onChange={(e) => setCategory(e.target.value as (typeof CATEGORIES)[number] | "")}
                         >
                             <option value="">Select Category</option>
                             {CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
-                                    {c}
+                                    {c.charAt(0).toUpperCase() + c.slice(1)}
                                 </option>
                             ))}
                         </select>
@@ -164,7 +192,7 @@ export default function ManualInputElement({
                                 className="input-field"
                                 style={{ height: "48px", appearance: "none" }}
                                 value={unit}
-                                onChange={(e) => setUnit(e.target.value)}
+                                onChange={(e) => setUnit(e.target.value as (typeof UNITS)[number])}
                             >
                                 <option value="" disabled>
                                     Select Unit

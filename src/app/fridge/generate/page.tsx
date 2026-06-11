@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { fetchProducts, type ProductInfo } from "@/components/layout/ItemsList.acions";
+import { fetchProducts, type ProductInfo } from "@/components/layout/ItemsList.actions";
 import Item from "../../../components/ui/Item";
 import QuantitySelector from "../../../components/ui/QuantitySelector";
 import styles from "./generate.module.css";

@@ -7,7 +7,7 @@ import { useFilters } from "../../context/FiltersContext";
 import { useSearch } from "../../context/SearchContext";
 import useFuseSearch from "../../hooks/useFuseSearch";
 import { SwipeableActionItem } from "../ui/SwipableItem";
-import { fetchProducts, type ProductInfo, updateQuantity } from "./ItemsList.acions";
+import { fetchProducts, type ProductInfo, updateQuantity } from "./ItemsList.actions";
 import { useRouter } from "next/navigation";
 import styles from "./ItemsList.module.css";
 

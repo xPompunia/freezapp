@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useMembers } from "@/context/MembersContext";
-import type { UNITS } from "@/db/schema";
+import type { CATEGORIES, UNITS } from "@/db/schema";
 import useFridgeID from "@/hooks/useFridgeID";
 import { addItem } from "./actions";
 import styles from "./add-item.module.css";
@@ -40,11 +40,11 @@ export default function AddItemPage() {
     const { members } = useMembers();
 
     const [inputMode, setInputMode] = useState<"scan" | "manual">("manual");
-    const [quantity, setQuantity] = useState<number>(1);
+    const [quantity, setQuantity] = useState<number | undefined>(1);
     const [selectedOwners, setSelectedOwners] = useState<string[]>([]); // Default to 'You'
     const [productName, setProductName] = useState("");
     const [expirationDate, setExpirationDate] = useState("");
-    const [category, setCategory] = useState("");
+    const [category, setCategory] = useState<(typeof CATEGORIES)[number] | "">("");
     const [unit, setUnit] = useState<(typeof UNITS)[number]>("pcs");
 
     const router = useRouter();
@@ -65,11 +65,12 @@ export default function AddItemPage() {
     const deselectAll = () => setSelectedOwners([]);
 
     const handleAddItem = async (fridgeCode: string) => {
+        if (quantity === undefined) return;
         const resp = await addItem({
             freezerCode: fridgeCode,
             name: productName,
             expirationDate: new Date(expirationDate),
-            category: category,
+            category: category === "" ? undefined : category,
             quantity: quantity,
             unit: unit,
             owners: selectedOwners,
